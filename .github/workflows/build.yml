@@ -21,24 +21,10 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm i
-      - run: npm test
-      - name: Check RLCP decoding against OpenJPEG
+      - run: npm run test:unit
+      - name: Fetch pinned OpenJPEG fixtures
         if: matrix.node-version == '24.x'
-        run: |
-          git submodule update --init --depth 1 test/openjpeg-data
-          node <<'JS'
-          const assert = require('node:assert/strict')
-          const { readFileSync } = require('node:fs')
-          const { JpxImage } = require('./src')
-          const root = 'test/openjpeg-data'
-          const image = new JpxImage()
-          image.failOnCorruptedImage = true
-          image.parse(readFileSync(root + '/input/conformance/p0_16.j2k'))
-          const pgx = readFileSync(root + '/baseline/conformance/c0p0_16.pgx')
-          const end = pgx.indexOf(10)
-          assert.match(pgx.toString('ascii', 0, end), /^PG ML +8 128 128$/)
-          assert.deepEqual([image.width, image.height, image.componentsCount], [128, 128, 1])
-          assert.equal(image.tiles.length, 1)
-          assert.equal(pgx.length - end - 1, 128 * 128)
-          assert.deepEqual(Buffer.from(image.tiles[0].items), pgx.subarray(end + 1))
-          JS
+        run: git submodule update --init --depth 1 test/openjpeg-data
+      - name: Check OpenJPEG references and regression snapshots
+        if: matrix.node-version == '24.x'
+        run: npm run test:openjpeg

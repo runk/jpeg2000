@@ -21,7 +21,9 @@
     "src"
   ],
   "scripts": {
-    "test": "mocha --recursive **/*.test.js",
+    "test": "npm run test:unit && npm run test:openjpeg",
+    "test:unit": "mocha test/jpx.test.js",
+    "test:openjpeg": "mocha test/openjpeg.test.js test/openjpeg-corpus.js",
     "semantic-release": "semantic-release"
   },
   "author": "Dmitry Shirokov <deadrunk@gmail.com>",
