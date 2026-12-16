@@ -30,7 +30,7 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "mocha": "^10.2.0",
-    "semantic-release": "^19.0.5"
+    "semantic-release": "^25.0.9"
   },
   "homepage": "https://github.com/runk/jpeg2000",
   "repository": {
