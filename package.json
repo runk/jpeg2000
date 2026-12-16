@@ -24,13 +24,12 @@
     "test": "npm run test:unit && npm run test:openjpeg",
     "test:unit": "mocha test/jpx.test.js",
     "test:openjpeg": "mocha test/openjpeg.test.js test/openjpeg-corpus.js",
-    "semantic-release": "semantic-release"
+    "semantic-release": "npx --yes semantic-release@25.0.9"
   },
   "author": "Dmitry Shirokov <deadrunk@gmail.com>",
   "license": "Apache-2.0",
   "devDependencies": {
-    "mocha": "^10.2.0",
-    "semantic-release": "^25.0.9"
+    "mocha": "^10.2.0"
   },
   "homepage": "https://github.com/runk/jpeg2000",
   "repository": {
