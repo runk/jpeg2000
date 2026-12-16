@@ -1198,7 +1198,7 @@ var JpxImage = (function JpxImageClosure() {
             // building inclusion and zero bit-planes trees
             var width = precinct.cbxMax - precinct.cbxMin + 1;
             var height = precinct.cbyMax - precinct.cbyMin + 1;
-            inclusionTree = new InclusionTree(width, height, layerNumber);
+            inclusionTree = new InclusionTree(width, height);
             zeroBitPlanesTree = new TagTree(width, height);
             precinct.inclusionTree = inclusionTree;
             precinct.zeroBitPlanesTree = zeroBitPlanesTree;
@@ -1213,8 +1213,7 @@ var JpxImage = (function JpxImageClosure() {
                   codeblockIncluded = firstTimeInclusion = true;
                   break;
                 }
-              } else {
-                inclusionTree.incrementValue(layerNumber);
+              } else if (!inclusionTree.incrementValue(layerNumber)) {
                 break;
               }
             }
@@ -1647,20 +1646,16 @@ var JpxImage = (function JpxImageClosure() {
   })();
 
   var InclusionTree = (function InclusionTreeClosure() {
+    const KNOWN = 0xffff;
     // eslint-disable-next-line no-shadow
-    function InclusionTree(width, height, defaultValue) {
+    function InclusionTree(width, height) {
       var levelsLength = log2(Math.max(width, height)) + 1;
       this.levels = [];
       for (var i = 0; i < levelsLength; i++) {
-        var items = new Uint8Array(width * height);
-        for (var j = 0, jj = items.length; j < jj; j++) {
-          items[j] = defaultValue;
-        }
-
         var level = {
           width,
           height,
-          items,
+          items: new Uint16Array(width * height),
         };
         this.levels.push(level);
 
@@ -1677,7 +1672,7 @@ var JpxImage = (function JpxImageClosure() {
           level.index = index;
           var value = level.items[index];
 
-          if (value === 0xff) {
+          if (value === KNOWN) {
             break;
           }
 
@@ -1697,8 +1692,13 @@ var JpxImage = (function JpxImageClosure() {
       },
       incrementValue: function InclusionTree_incrementValue(stopValue) {
         var level = this.levels[this.currentLevel];
-        level.items[level.index] = stopValue + 1;
+        // Empty packets leave the tree unchanged. Each zero advances the
+        // lower bound by one, so we may need more bits for this layer.
+        if (++level.items[level.index] <= stopValue) {
+          return true;
+        }
         this.propagateValues();
+        return false;
       },
       propagateValues: function InclusionTree_propagateValues() {
         var levelIndex = this.currentLevel;
@@ -1713,7 +1713,7 @@ var JpxImage = (function JpxImageClosure() {
         var currentLevel = this.currentLevel;
         var level = this.levels[currentLevel];
         var value = level.items[level.index];
-        level.items[level.index] = 0xff;
+        level.items[level.index] = KNOWN;
         currentLevel--;
         if (currentLevel < 0) {
           return false;
