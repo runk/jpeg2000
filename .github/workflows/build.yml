@@ -12,15 +12,27 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [12.x, 14.x, 16.x, 18.x]
+        node-version: [14.x, 16.x, 18.x, 24.x, 26.x]
 
     steps:
-      - uses: actions/checkout@v3
-        with:
-          submodules: recursive
+      - uses: actions/checkout@v6
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm i
-      - run: npm test
+      - run: npm run test:unit
+
+  openjpeg:
+    name: OpenJPEG references and regression snapshots
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+      - name: Fetch pinned OpenJPEG fixtures
+        run: git submodule update --init --depth 1 test/openjpeg-data
+      - run: npm i
+      - run: npm run test:openjpeg
